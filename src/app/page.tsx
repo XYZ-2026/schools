@@ -3,6 +3,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import FeaturedSchoolsShowcase from '@/components/home/FeaturedSchoolsShowcase';
 import FaqAccordion from '@/components/home/FaqAccordion';
+import CityHubsGrid from '@/components/home/CityHubsGrid';
 import { 
   Compass, 
   BookOpen, 
@@ -237,14 +238,14 @@ export default function LandingPage() {
       {/* ═══════════════════════════════════════════════════════════
           4. TOP SCHOOL HUBS ACROSS INDIA — Grid of Regional Capitals
           ═══════════════════════════════════════════════════════════ */}
-      <section className="scroll-mt-24 px-4 sm:px-5 md:px-8 py-12 sm:py-16 lg:py-20 bg-white">
+      <section id="cities" aria-labelledby="cities-heading" className="scroll-mt-24 px-4 sm:px-5 md:px-8 py-12 sm:py-16 lg:py-20 bg-white">
         <div className="max-w-7xl mx-auto">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-3">
             <div>
               <div className="text-[#2563EB] text-[12px] tracking-[0.2em] font-bold uppercase mb-3">
                 PAN-INDIA REACH
               </div>
-              <h2 className="text-[28px] sm:text-[36px] md:text-[46px] font-bold tracking-[-0.04em] text-[#0F172A]">
+              <h2 id="cities-heading" className="text-[28px] sm:text-[36px] md:text-[46px] font-bold tracking-[-0.04em] text-[#0F172A]">
                 Top School Hubs Across India
               </h2>
             </div>
@@ -260,49 +261,7 @@ export default function LandingPage() {
             Discover leading institutions by city, verified annual tuition, boarding campuses, and board affiliations.
           </p>
 
-          <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-5 mt-6 sm:mt-12">
-            {[
-              { code: "MUM", name: "Mumbai", count: "Top Rated Schools", desc: "DAIS, Cathedral, Bombay Scottish & Oberoi", city: "Mumbai" },
-              { code: "BLR", name: "Bengaluru", count: "Leading Campuses", desc: "TISB, Greenwood High, Indus International & Mallya Aditi", city: "Bengaluru" },
-              { code: "DEL", name: "Delhi NCR", count: "Premier Institutions", desc: "Heritage Xperiential, Step by Step, DPS RKP & Pathways", city: "Delhi" },
-              { code: "PUN", name: "Pune & Sahyadris", count: "Global Campuses", desc: "UWC Mahindra College, Sahyadri Krishnamurti & top academies", city: "Pune" },
-              { code: "CHE", name: "Chennai", count: "Premier Academic Hub", desc: "Chettinad Vidyashram, Sishya, DAV & top CBSE/ICSE institutions", city: "Chennai" },
-              { code: "JAI", name: "Jaipur", count: "Heritage & Modern Leaders", desc: "Maharani Gayatri Devi, Neerja Modi, Jayshree Periwal & legacy schools", city: "Jaipur" },
-              { code: "NAS", name: "Nashik", count: "Top Day & Boarding", desc: "Barnes School, Fravashi Academy, DPS & premier academies", city: "Nashik" },
-              { code: "DDN", name: "Dehradun", count: "Heritage Boarding", desc: "The Doon School, Welham Girls, Welham Boys & Kasiga", city: "Dehradun" },
-            ].map((item) => (
-              <Link
-                key={item.code}
-                href={`/schools?city=${item.city}`}
-                className="group bg-white border border-[#E2E8F0] rounded-xl sm:rounded-[16px] p-3 sm:p-6 hover:border-[#2563EB] hover:-translate-y-1 transition-all shadow-xs hover:shadow-md flex flex-col justify-between h-full min-h-0 sm:min-h-[220px] cursor-pointer"
-              >
-                <div>
-                  <div className="flex justify-between items-center mb-2 sm:mb-3">
-                    <span className="text-[10px] sm:text-[12px] font-bold text-[#2563EB] bg-[#E8F0FF] px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full uppercase border border-[#BFDBFE]">
-                      {item.code}
-                    </span>
-                    <span className="text-[10px] sm:text-[11px] font-semibold text-[#94A3B8] hidden xs:inline sm:inline">
-                      2026-27
-                    </span>
-                  </div>
-                  <h3 className="text-[14px] sm:text-[18px] font-bold text-[#0F172A] mb-0.5 sm:mb-1 leading-snug truncate">
-                    {item.name}
-                  </h3>
-                  <div className="text-[11px] sm:text-[12.5px] font-bold text-[#2563EB] mb-1 sm:mb-2 truncate">
-                    {item.count}
-                  </div>
-                  <p className="text-[10.5px] sm:text-[12.5px] text-[#64748B] leading-tight sm:leading-relaxed line-clamp-2">
-                    {item.desc}
-                  </p>
-                </div>
-                <div className="mt-2.5 sm:mt-4 pt-2 sm:pt-3 border-t border-[#F1F5F9] flex items-center justify-between sm:justify-start gap-1 text-[11px] sm:text-[12px] font-semibold text-[#2563EB] group-hover:translate-x-0.5 transition-transform">
-                  <span className="hidden sm:inline">View Schools in {item.name}</span>
-                  <span className="sm:hidden">Explore</span>
-                  <span className="group-hover:translate-x-1 transition-transform inline-block">→</span>
-                </div>
-              </Link>
-            ))}
-          </div>
+          <CityHubsGrid />
         </div>
       </section>
 
