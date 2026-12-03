@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(git clone https://github.com/XYZ-2026/schools.git . 2>&1)",
+      "PowerShell(git init -b main 2>&1)",
+      "PowerShell(git remote add origin https://github.com/XYZ-2026/schools.git)",
+      "PowerShell(git fetch origin 2>&1)",
+      "PowerShell(git checkout -t origin/main 2>&1)",
+      "Read(//c/Users/Agam/Downloads/schools/**)",
+      "PowerShell(Get-ChildItem -Recurse src -File | Where-Object { $_.FullName -notmatch 'node_modules' } | ForEach-Object { \"{0}`t{1}\" -f $_.Length, \\($_.FullName -replace [regex]::Escape\\(\\(Get-Location\\).Path + '\\\\'\\),''\\) }; \"---public---\"; Get-ChildItem -Recurse public -File | ForEach-Object { \"{0}`t{1}\" -f $_.Length, \\($_.FullName -replace [regex]::Escape\\(\\(Get-Location\\).Path + '\\\\'\\),''\\) } | Select-Object -First 60)",
+      "PowerShell(git checkout -b redesign/city-hubs-photos 2>&1)",
+      "PowerShell(npm install 2>&1)",
+      "Bash(curl -s -A \"Mozilla/5.0\" \"https://unsplash.com/napi/search/photos?query=gateway%20of%20india%20mumbai&per_page=5\")",
+      "PowerShell(npm install -D @vitest/coverage-v8 2>&1)",
+      "PowerShell(npx vitest run --coverage 2>&1)",
+      "PowerShell(npx playwright test 2>&1)",
+      "PowerShell(\"--- tsc ---\"; npx tsc --noEmit 2>&1 | Select-Object -Last 10; \"--- vitest ---\"; npx vitest run --coverage 2>&1 | Select-Object -Last 12; \"--- playwright ---\"; npx playwright test 2>&1 | Select-Object -Last 30)",
+      "PowerShell(git status --short; \"--- identity ---\"; git config user.name; git config user.email; \"--- remote ---\"; git remote -v)",
+      "Bash(curl -s https://api.github.com/users/XYZ-2026)"
+    ]
+  }
+}

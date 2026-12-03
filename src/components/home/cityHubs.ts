@@ -1,9 +1,9 @@
 /**
  * Homepage "Top School Hubs" cities.
  *
- * Photos come from Wikimedia Commons under CC BY-SA 4.0, which allows commercial
- * use but requires visible credit. CityHubsGrid renders that credit in its
- * "Photo credits" list. When swapping a photo, update its credit here too.
+ * Photos come from Wikimedia Commons under CC BY-SA 4.0. The site no longer shows
+ * credits (owner's decision); the author and source are kept here as the record of
+ * where each photo came from and under which licence.
  */
 export interface CityHubPhoto {
   /** Path under /public */
