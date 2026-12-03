@@ -80,25 +80,10 @@ describe('<CityHubsGrid />', () => {
     });
   });
 
-  it('credits every photographer with source and licence links that open in a new tab', () => {
+  it('shows no photo credit links: only the 8 city cards link anywhere', () => {
     render(<CityHubsGrid />);
-    const summary = screen.getByText('Photo credits');
-    const details = summary.closest('details');
-    expect(details).not.toBeNull();
-
-    const items = within(details as HTMLElement).getAllByRole('listitem', { hidden: true });
-    expect(items).toHaveLength(8);
-
-    CITY_HUBS.forEach((city, i) => {
-      const source = within(items[i]).getByRole('link', { name: `photo by ${city.photo.author}`, hidden: true });
-      const licence = within(items[i]).getByRole('link', { name: city.photo.license, hidden: true });
-      expect(source).toHaveAttribute('href', city.photo.sourceUrl);
-      expect(licence).toHaveAttribute('href', city.photo.licenseUrl);
-      for (const link of [source, licence]) {
-        expect(link).toHaveAttribute('target', '_blank');
-        expect(link.getAttribute('rel')).toContain('noopener');
-      }
-    });
+    expect(screen.queryByText(/photo credits/i)).not.toBeInTheDocument();
+    expect(screen.getAllByRole('link', { hidden: true })).toHaveLength(8);
   });
 
   it('makes Mumbai the large feature card and Bengaluru the wide card on desktop', () => {

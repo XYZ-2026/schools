@@ -4,7 +4,7 @@ import React from 'react';
 import Image from 'next/image';
 import { School } from '@/types/school';
 import { useSchool } from '@/context/SchoolContext';
-import { MapPin, Bookmark, Check, IndianRupee, ArrowUpRight, GraduationCap, Layers } from 'lucide-react';
+import { MapPin, Bookmark, Check, ArrowUpRight } from 'lucide-react';
 
 const SCHOOL_IMAGES = [
   'https://images.unsplash.com/photo-1541829070764-84a7d30dd3f3?auto=format&fit=crop&w=1200&q=80',
@@ -19,226 +19,145 @@ const SCHOOL_IMAGES = [
   'https://images.unsplash.com/photo-1544717305-2782549b5136?auto=format&fit=crop&w=1200&q=80'
 ];
 
-export function getSchoolImage(school: School): string {
-  if (school.heroImage) return school.heroImage;
+/** Picks a stock photo from the school's name, so the same school always gets the same one. */
+function fallbackImage(schoolName: string): string {
   let hash = 0;
-  for (let i = 0; i < school.schoolName.length; i++) {
-    hash = (hash << 5) - hash + school.schoolName.charCodeAt(i);
+  for (let i = 0; i < schoolName.length; i++) {
+    hash = (hash << 5) - hash + schoolName.charCodeAt(i);
     hash |= 0;
   }
-  const index = Math.abs(hash) % SCHOOL_IMAGES.length;
-  return SCHOOL_IMAGES[index];
+  return SCHOOL_IMAGES[Math.abs(hash) % SCHOOL_IMAGES.length];
 }
 
-interface SchoolCardProps {
-  school: School;
+export function getSchoolImage(school: School): string {
+  return school.heroImage || fallbackImage(school.schoolName);
 }
 
-export default function SchoolCard({ school }: SchoolCardProps) {
+export default function SchoolCard({ school }: { school: School }) {
   const { isInCompare, toggleCompare, isInShortlist, toggleShortlist, openSchoolModal } = useSchool();
   const comparing = isInCompare(school.slug);
   const shortlisted = isInShortlist(school.slug);
   const imageUrl = getSchoolImage(school);
-  const [imgSrc, setImgSrc] = React.useState<string>(imageUrl);
+  const [imgSrc, setImgSrc] = React.useState(imageUrl);
 
   React.useEffect(() => {
     setImgSrc(imageUrl);
   }, [imageUrl]);
 
-  const handleCardClick = (e: React.MouseEvent) => {
-    // Only open modal if not clicking compare or shortlist button
-    const target = e.target as HTMLElement;
-    if (target.closest('button')) return;
-    e.preventDefault();
-    openSchoolModal(school.slug, school);
-  };
+  const openProfile = () => openSchoolModal(school.slug, school);
+
+  const facts = [
+    // Plain numbers are rupees; values like "AED 23,350 …" or "Fees upon request" are shown as they are.
+    { label: 'Annual fees', value: /^\d/.test(school.approxAnnualFeesInr) ? `₹${school.approxAnnualFeesInr}` : school.approxAnnualFeesInr },
+    { label: 'Curriculum', value: school.board },
+    { label: 'Grades', value: school.grades },
+  ];
 
   return (
-    <div 
-      onClick={handleCardClick}
-      className="group bg-white rounded-2xl sm:rounded-[22px] border border-[#E2E8F0] hover:border-[#2563EB]/40 shadow-xs hover:shadow-[0_12px_30px_rgba(37,99,235,0.08)] transition-all duration-300 flex flex-row sm:flex-col justify-between cursor-pointer w-full min-w-0 p-2.5 sm:p-0 gap-3 sm:gap-0 overflow-hidden"
+    // The whole card opens the profile on click; keyboard users reach the same action
+    // through the school-name button and "View profile".
+    <article
+      onClick={(e) => {
+        if (!(e.target as HTMLElement).closest('button')) openProfile();
+      }}
+      className="group flex h-full min-w-0 cursor-pointer flex-col overflow-hidden rounded-2xl border border-(--border) bg-(--surface) hover:border-(--brand-focus)"
     >
-      {/* ── LEFT (MOBILE) / TOP (DESKTOP) MEDIA ── */}
-      <div className="relative w-24 h-24 sm:w-full sm:h-52 rounded-xl sm:rounded-none overflow-hidden shrink-0 bg-slate-100">
-        <Image
-          src={imgSrc}
-          alt={school.schoolName}
-          fill
-          sizes="(max-width: 640px) 96px, (max-width: 1024px) 50vw, 33vw"
-          className="object-cover group-hover:scale-105 transition-transform duration-500"
-          onError={() => {
-            let hash = 0;
-            for (let i = 0; i < school.schoolName.length; i++) {
-              hash = (hash << 5) - hash + school.schoolName.charCodeAt(i);
-              hash |= 0;
-            }
-            const fallbackIdx = Math.abs(hash) % SCHOOL_IMAGES.length;
-            setImgSrc(SCHOOL_IMAGES[fallbackIdx]);
-          }}
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
-
-        {/* Board badge (Desktop only on top of hero image) */}
-        <div className="hidden sm:flex absolute top-3 left-3 items-center gap-1.5 flex-wrap">
-          <span className="bg-[#2563EB] text-white text-[11px] font-bold px-2.5 py-1 rounded-full shadow-xs">
-            {school.board}
-          </span>
-          <span className="bg-white/90 backdrop-blur-md text-[#080F1C] text-[11px] font-semibold px-2 py-0.5 rounded-full flex items-center gap-1">
-            <Layers className="w-3 h-3 text-[#2563EB]" /> Grades {school.grades}
-          </span>
-        </div>
-
-        {/* Shortlist button */}
-        <div className="absolute top-1.5 right-1.5 sm:top-3 sm:right-3 flex items-center gap-1.5">
+      {/* Phones: photo beside the name, facts full width below. Tablet and up: stacked. */}
+      <div className="grid flex-1 grid-cols-[96px_minmax(0,1fr)] gap-3 p-3 md:flex md:flex-col md:gap-0 md:p-0">
+        <div className="relative size-24 shrink-0 overflow-hidden rounded-xl bg-(--surface-subtle) md:aspect-[16/9] md:size-auto md:w-full md:rounded-none">
+          {/* Decorative: the school name is right next to it */}
+          <Image
+            src={imgSrc}
+            alt=""
+            fill
+            sizes="(min-width: 1024px) 400px, (min-width: 768px) 50vw, 96px"
+            className="object-cover"
+            onError={() => setImgSrc(fallbackImage(school.schoolName))}
+          />
           <button
             type="button"
             suppressHydrationWarning
-            onClick={(e) => {
-              e.stopPropagation();
-              toggleShortlist(school.slug);
-            }}
-            className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full backdrop-blur-md flex items-center justify-center transition-all cursor-pointer ${
-              shortlisted
-                ? 'bg-[#2563EB] text-white shadow-xs'
-                : 'bg-black/35 hover:bg-black/55 text-white'
-            }`}
-            title={shortlisted ? 'Saved to shortlist' : 'Save to shortlist'}
+            onClick={() => toggleShortlist(school.slug)}
+            aria-pressed={shortlisted}
+            aria-label={`Save ${school.schoolName} to shortlist`}
+            className="absolute right-0 top-0 flex size-11 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white md:right-1.5 md:top-1.5"
           >
-            <Bookmark className="w-3.5 h-3.5 sm:w-4 sm:h-4" fill={shortlisted ? 'currentColor' : 'none'} />
+            <span
+              className={`flex size-8 items-center justify-center rounded-full ${
+                shortlisted ? 'bg-(--brand-primary) text-white' : 'bg-(--foreground)/55 text-white hover:bg-(--foreground)/75'
+              }`}
+            >
+              <Bookmark className="size-4" fill={shortlisted ? 'currentColor' : 'none'} aria-hidden="true" />
+            </span>
           </button>
         </div>
 
-        {/* Verified pill on bottom left */}
-        <div className="absolute bottom-1.5 left-1.5 sm:bottom-3 sm:left-3 flex items-center gap-1.5">
-          <span className="bg-emerald-600/90 text-white text-[9px] sm:text-[10.5px] font-semibold px-1.5 py-0.5 rounded sm:rounded-md backdrop-blur-xs flex items-center gap-1">
-            <Check className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
-            <span className="hidden xs:inline sm:inline">Verified</span>
-          </span>
-        </div>
-      </div>
-
-      {/* ── RIGHT (MOBILE) / BOTTOM (DESKTOP) DETAILS ── */}
-      <div className="flex-1 min-w-0 flex flex-col justify-between py-0.5 sm:p-5">
-        <div>
-          {/* Location row */}
-          <div className="flex items-center justify-between text-[11px] sm:text-[12px] text-[#64748B] mb-0.5 sm:mb-1.5">
-            <span className="flex items-center gap-1 truncate">
-              <MapPin className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#2563EB] shrink-0" />
-              <strong className="text-[#344054] font-semibold">{school.city}</strong>
-              {school.address && <span className="truncate max-w-[130px] sm:max-w-[170px] text-[#64748B]">• {school.address}</span>}
-            </span>
-            <span className="hidden sm:inline-block bg-[#F8FAFC] px-2 py-0.5 rounded text-[11px] font-medium text-[#344054]">
-              {school.primaryBoard}
-            </span>
-          </div>
-
-          {/* School Name */}
-          <div 
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              openSchoolModal(school.slug, school);
-            }}
-            className="cursor-pointer"
-          >
-            <h3 className="text-[14.5px] sm:text-[18px] font-bold text-[#0F172A] leading-snug group-hover:text-[#2563EB] transition-colors line-clamp-2 sm:line-clamp-1 mb-1 sm:mb-0">
-              {school.schoolName}
-            </h3>
-          </div>
-
-          {/* Desktop Strengths / Pros snippet */}
-          <p className="hidden sm:block text-[12.5px] text-[#667085] line-clamp-2 mt-1 mb-3 leading-relaxed">
-            {school.pros || school.notableAlumniAchievements || 'Premier academic institution with comprehensive learning facilities.'}
+        <div className="min-w-0 md:px-5 md:pb-4 md:pt-5">
+          <p className="flex min-w-0 items-center gap-1 text-[13px] text-(--text-secondary) md:text-[14px]">
+            <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
+            <span className="truncate">{school.city}</span>
           </p>
 
-          {/* Desktop Key Metrics Pill Grid */}
-          <div className="hidden sm:grid grid-cols-2 gap-2 bg-[#F8FAFC] border border-[#E4E7EC] rounded-xl p-2.5 mb-3 text-[12px]">
-            <div className="flex flex-col min-w-0">
-              <span className="text-[10px] uppercase tracking-wider text-[#667085] font-semibold flex items-center gap-1">
-                <IndianRupee className="w-2.5 h-2.5 text-[#2563EB] shrink-0" /> <span className="truncate">Annual Fees</span>
-              </span>
-              <span className="font-bold text-[#080F1C] truncate mt-0.5" title={school.approxAnnualFeesInr}>
-                {school.approxAnnualFeesInr}
-              </span>
-            </div>
-            <div className="flex flex-col min-w-0">
-              <span className="text-[10px] uppercase tracking-wider text-[#667085] font-semibold flex items-center gap-1">
-                <GraduationCap className="w-2.5 h-2.5 text-[#2563EB] shrink-0" /> <span className="truncate">Curriculum</span>
-              </span>
-              <span className="font-bold text-[#080F1C] truncate mt-0.5" title={school.board}>
-                {school.board}
-              </span>
-            </div>
-          </div>
+          <h3 className="mt-0.5 text-[16px] font-bold leading-snug text-(--text-primary) md:mt-1 md:text-[18px]">
+            <button
+              type="button"
+              suppressHydrationWarning
+              onClick={openProfile}
+              className="line-clamp-2 text-left group-hover:text-(--brand-primary) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--brand-primary)"
+            >
+              {school.schoolName}
+            </button>
+          </h3>
+
+          {school.pros && (
+            <p className="mt-2 hidden text-[14px] leading-normal text-(--text-body) md:line-clamp-3">
+              {school.pros}
+            </p>
+          )}
         </div>
 
-        {/* ── MOBILE BADGES & ACTIONS ROW ── */}
-        <div className="flex sm:hidden items-center justify-between gap-1.5 mt-2 pt-1.5 border-t border-[#F1F5F9]">
-          <div className="flex items-center gap-1.5 min-w-0">
-            <span className="text-[10px] font-bold text-[#2563EB] bg-[#EFF6FF] border border-[#BFDBFE] px-2 py-0.5 rounded-md truncate max-w-[85px]">
-              {school.primaryBoard || school.board}
-            </span>
-            <span className="text-[10px] font-medium text-[#475569] bg-[#F8FAFC] border border-[#E2E8F0] px-1.5 py-0.5 rounded-md truncate">
-              Grades {school.grades}
-            </span>
-          </div>
-
-          <button
-            type="button"
-            suppressHydrationWarning
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              openSchoolModal(school.slug, school);
-            }}
-            className="text-[11.5px] font-bold text-[#2563EB] hover:text-[#1D4ED8] flex items-center gap-0.5 cursor-pointer shrink-0"
-          >
-            <span>View</span>
-            <ArrowUpRight className="w-3 h-3" />
-          </button>
-        </div>
+        <dl className="col-span-2 space-y-1.5 text-[14px] md:mx-5 md:mb-5 md:mt-auto md:space-y-2 md:border-t md:border-(--border-subtle) md:pt-4">
+          {facts.map(({ label, value }) => (
+            <div key={label} className="flex gap-3">
+              <dt className="w-24 shrink-0 text-(--text-secondary)">{label}</dt>
+              <dd className="line-clamp-2 min-w-0 font-semibold text-(--text-primary)">{value}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
 
-      {/* ── DESKTOP FOOTER ACTIONS ── */}
-      <div className="hidden sm:flex px-5 py-3.5 border-t border-[#E4E7EC] items-center justify-between gap-3 mt-auto bg-white">
-        {/* Compare Checkbox Button */}
+      <div className="flex items-center justify-between gap-3 border-t border-(--border-subtle) px-3 py-2 md:px-5 md:py-3">
         <button
           type="button"
           suppressHydrationWarning
-          onClick={(e) => {
-            e.stopPropagation();
-            toggleCompare(school.slug);
-          }}
-          className={`h-9 px-3 text-[12px] font-semibold flex items-center gap-1.5 rounded-xl transition-all cursor-pointer shrink-0 ${
-            comparing
-              ? 'bg-[#2563EB] text-white shadow-xs'
-              : 'bg-[#F8FAFC] border border-[#E2E8F0] text-[#64748B] hover:bg-[#E8F0FF] hover:text-[#2563EB] hover:border-[#BFDBFE]'
+          onClick={() => toggleCompare(school.slug)}
+          aria-pressed={comparing}
+          className={`flex min-h-11 items-center gap-2 rounded-lg px-2 text-[14px] font-semibold focus-visible:outline-2 focus-visible:outline-(--brand-primary) ${
+            comparing ? 'text-(--brand-primary)' : 'text-(--text-body) hover:text-(--brand-primary)'
           }`}
         >
-          <span className={`w-4 h-4 rounded-md border flex items-center justify-center shrink-0 ${
-            comparing ? 'border-white bg-[#2563EB]' : 'border-[#CBD5E1] bg-white'
-          }`}>
-            {comparing && <Check className="w-3 h-3 text-white" />}
+          <span
+            aria-hidden="true"
+            className={`flex size-[18px] items-center justify-center rounded border ${
+              comparing ? 'border-(--brand-primary) bg-(--brand-primary)' : 'border-(--text-secondary) bg-(--surface)'
+            }`}
+          >
+            {comparing && <Check className="size-3 text-white" />}
           </span>
-          <span className="whitespace-nowrap">{comparing ? 'In Compare' : 'Compare'}</span>
+          {comparing ? 'Added to compare' : 'Compare'}
         </button>
 
-        {/* View Profile Button */}
         <button
           type="button"
           suppressHydrationWarning
-          onClick={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            openSchoolModal(school.slug, school);
-          }}
-          className="h-9 px-2 text-[12.5px] font-bold text-[#2563EB] hover:text-[#1D4ED8] flex items-center gap-1 group/btn cursor-pointer shrink-0 whitespace-nowrap"
+          onClick={openProfile}
+          aria-label={`View profile of ${school.schoolName}`}
+          className="flex min-h-11 items-center gap-1 rounded-lg px-2 text-[14px] font-semibold text-(--brand-primary) hover:text-(--brand-primary-hover) focus-visible:outline-2 focus-visible:outline-(--brand-primary)"
         >
-          <span>View Profile</span>
-          <ArrowUpRight className="w-3.5 h-3.5 transition-transform group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" />
+          View profile
+          <ArrowUpRight className="size-4" aria-hidden="true" />
         </button>
       </div>
-    </div>
+    </article>
   );
 }
-

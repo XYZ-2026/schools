@@ -86,13 +86,12 @@ test('respects reduced motion: no zoom on hover', async ({ page }, info) => {
   expect(['none', 'matrix(1, 0, 0, 1, 0, 0)']).toContain(transform);
 });
 
-test('photo credits open and link to each source', async ({ page }) => {
-  await section(page).getByText('Photo credits').click();
-  await expect(section(page).getByRole('link', { name: /^photo by / })).toHaveCount(8);
+test('has no photo credit links', async ({ page }) => {
+  await expect(section(page).getByText(/photo credits/i)).toHaveCount(0);
+  await expect(section(page).locator('a[href*="wikimedia"], a[href*="creativecommons"]')).toHaveCount(0);
 });
 
 test('has no accessibility violations (WCAG 2.2 AA)', async ({ page }) => {
-  await section(page).getByText('Photo credits').click();
   const results = await new AxeBuilder({ page })
     .include('#cities')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])

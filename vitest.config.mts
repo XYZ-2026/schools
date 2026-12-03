@@ -11,6 +11,9 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./vitest.setup.ts'],
     include: ['src/**/*.test.{ts,tsx}'],
-    coverage: { provider: 'v8', include: ['src/components/home/CityHubsGrid.tsx', 'src/components/home/cityHubs.ts'] },
+    coverage: {
+      provider: 'v8',
+      include: ['src/components/home/CityHubsGrid.tsx', 'src/components/home/cityHubs.ts', 'src/components/schools/SchoolCard.tsx'],
+    },
   },
 });

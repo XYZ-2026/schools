@@ -98,27 +98,6 @@ export default function CityHubsGrid() {
       <p className="mt-3 text-[13px] text-[#64748B] sm:hidden" aria-hidden="true">
         Swipe to see all {CITY_HUBS.length} cities →
       </p>
-
-      <details className="group/credits mt-4 sm:mt-6 text-[13px] text-[#64748B]">
-        <summary className="inline-flex min-h-[44px] cursor-pointer items-center gap-1 rounded hover:text-[#334155] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]">
-          Photo credits
-        </summary>
-        <ul className="mt-1 grid gap-1.5 sm:grid-cols-2">
-          {CITY_HUBS.map(({ slug, name, photo }) => (
-            <li key={slug}>
-              {name}:{' '}
-              <a href={photo.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline hover:text-[#334155]">
-                photo by {photo.author}
-              </a>
-              , licensed under{' '}
-              <a href={photo.licenseUrl} target="_blank" rel="noopener noreferrer license" className="underline hover:text-[#334155]">
-                {photo.license}
-              </a>
-              , via Wikimedia Commons
-            </li>
-          ))}
-        </ul>
-      </details>
     </>
   );
 }
